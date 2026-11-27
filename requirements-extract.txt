@@ -1,0 +1,5 @@
+# 可选：从 PDF/PPTX 提取文本与 OCR
+pymupdf>=1.24
+python-pptx>=0.6.23
+rapidocr-onnxruntime>=1.3
+opencv-python-headless>=4.8

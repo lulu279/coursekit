@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Fetch MathJax
+        run: python -m coursekit fetch
+      - name: Test
+        run: pytest -q
+      - name: Build demo
+        run: python scripts/build_examples.py --site _site
+      - name: Reject large files (except vendored assets)
+        run: |
+          big=$(find . -type f -size +5M -not -path "./.git/*" -not -path "./assets/*" -not -path "./_site/*")
+          if [ -n "$big" ]; then echo "发现大于 5MB 的文件："; echo "$big"; exit 1; fi

@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+*.py   text
+*.md   text
+*.toml text
+*.yml  text
+
+# 第三方压缩脚本不计入语言统计
+*.js linguist-vendored
+
+# 如需把引擎纳入仓库，改用 Git LFS（取消下面两行注释）：
+# assets/mathjax-tex-svg.js filter=lfs diff=lfs merge=lfs -text
+# *.pdf filter=lfs diff=lfs merge=lfs -text
