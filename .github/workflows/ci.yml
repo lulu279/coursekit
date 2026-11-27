@@ -10,7 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.9", "3.11", "3.12"]
+        # 3.9 已于 2025-10 EOL，runner 镜像（ubuntu-26.04 等）不再提供，
+        # setup-python 会直接报 "was not found"，故从矩阵移除；代码仍兼容 3.9。
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

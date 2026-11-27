@@ -2,6 +2,11 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+### 修复
+- CI：移除矩阵中的 Python 3.9——该版本已 EOL 且 runner 镜像不再提供，`setup-python` 会直接失败（代码仍兼容 3.9）
+
 ## [0.1.0] - 2026-11-27
 
 ### 新增
