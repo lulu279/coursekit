@@ -119,15 +119,19 @@ def convert(md_text, title, mathjax_path=None, notes=False, mathjax_mode="inline
         line = lines[i]
         stripped = line.strip()
 
-        # 代码块
+        # 代码块（info 为 svg 时原样输出为内嵌图，其余按代码块转义）
         if stripped.startswith("```"):
+            info = stripped[3:].strip().lower()
             i += 1
             buf = []
             while i < n and not lines[i].strip().startswith("```"):
                 buf.append(lines[i])
                 i += 1
             i += 1
-            out.append("<pre><code>%s</code></pre>" % esc("\n".join(buf)))
+            if info == "svg":
+                out.append('<figure class="figure">%s</figure>' % "\n".join(buf))
+            else:
+                out.append("<pre><code>%s</code></pre>" % esc("\n".join(buf)))
             continue
 
         # 块级数学 $$...$$
@@ -265,7 +269,9 @@ tr:nth-child(even) td { background:#fafbfd; }
 ul, ol { padding-left:26px; }
 li { margin:.25em 0; }
 strong { color:#b0006a; }
-.math-block { display:block; text-align:center; overflow-x:auto; padding:6px 0; }
+        .math-block { display:block; text-align:center; overflow-x:auto; padding:6px 0; }
+        figure.figure { margin:1.2em 0; text-align:center; }
+        figure.figure svg { max-width:100%; height:auto; }
 /* LaTeX 数学：滚动保护 + 统一字号 */
 mjx-container { overflow-x:auto; overflow-y:hidden; max-width:100%; }
 mjx-container[display="true"] { margin:.5em 0 !important; }

@@ -58,6 +58,15 @@ coursekit render output/report.md output/report.html --notes --mathjax-mode link
 | `--mathjax` | 指定引擎路径 |
 | `--no-fetch` | 引擎缺失时不自动下载 |
 
+## 3.5 作业详解（hw）
+
+```bash
+coursekit hw scaffold output/hw.md --title "HW 详解" --problems "P1 不动点,P2 牛顿"
+coursekit hw render output/hw.md output/hw.html --mathjax-mode inline --notes
+```
+
+每题按「题目 / 核心知识点 / 解题思路 / 详细解答 / 图解 / 易错提醒」五段式组织，插图用 `svg` 代码块内嵌。详见 [hw.md](hw.md)。
+
 ## 4. 从课件提取（可选）
 
 ```bash
