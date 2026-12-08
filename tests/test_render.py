@@ -11,6 +11,14 @@ def test_convert_contains_core_blocks():
     assert "MathJax" in html
 
 
+def test_svg_code_fence_embeds_raw_svg():
+    md = "```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"8\" height=\"8\"/></svg>\n```\n"
+    html = render.convert(md, "t", None, mathjax_mode="none")
+    assert '<figure class="figure">' in html
+    assert "<svg" in html
+    assert "&lt;svg" not in html
+
+
 def test_notes_toggle_rendered():
     md = "## 一\n\n内容\n\n## 二\n\n内容\n"
     html = render.convert(md, "t", None, notes=True, mathjax_mode="none")
