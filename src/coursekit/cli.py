@@ -7,6 +7,7 @@
   extract   PDF/PPTX -> 文本草稿 + 页面图片（可选 OCR）
   fetch     下载并校验 MathJax 引擎
   pack      打包目录为 zip
+  hw        作业详解：scaffold / render（逐题五段式，支持 svg 内嵌图）
 """
 import argparse
 import os
@@ -16,6 +17,7 @@ import zipfile
 from pathlib import Path
 
 from . import assets as mjassets
+from . import hw as hw_report
 from . import render as core_render
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -104,6 +106,41 @@ def cmd_render(a):
             shutil.copyfile(mj, dst)
 
     print("[render] %s (%d bytes, notes=%s, mathjax=%s)"
+          % (a.output, len(html.encode("utf-8")), a.notes, mode))
+
+
+def cmd_hw_scaffold(a):
+    problems = [s.strip() for s in (a.problems or "").split(",") if s.strip()]
+    md = hw_report.build_markdown(
+        a.title, course=a.course or "", date=a.date or "", problems=problems, count=a.count
+    )
+    _write(a.output, md)
+    print("[hw scaffold] %s" % a.output)
+
+
+def cmd_hw_render(a):
+    md = _read(a.input)
+    title = a.title or os.path.splitext(os.path.basename(a.output))[0]
+    mode = a.mathjax_mode or _ask_mode()
+
+    mj = Path(a.mathjax) if a.mathjax else mjassets.default_path()
+    if mode in ("inline", "link") and not mj.exists():
+        if a.no_fetch:
+            raise SystemExit("找不到公式引擎：%s（可运行 `coursekit fetch`，或加 --mathjax 指定路径）" % mj)
+        mj = mjassets.ensure()
+
+    html = hw_report.render(
+        md, title, str(mj) if mj.exists() else None, notes=a.notes, mathjax_mode=mode
+    )
+    _write(a.output, html)
+
+    if mode == "link":
+        dst = Path(a.output).resolve().parent / mj.name
+        if Path(mj).resolve() != dst.resolve():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(mj, dst)
+
+    print("[hw render] %s (%d bytes, notes=%s, mathjax=%s)"
           % (a.output, len(html.encode("utf-8")), a.notes, mode))
 
 
@@ -233,6 +270,29 @@ def build_parser():
     k.add_argument("dir")
     k.add_argument("output")
     k.set_defaults(func=cmd_pack)
+
+    h = sub.add_parser("hw", help="作业详解：逐题五段式报告（scaffold / render）")
+    hsub = h.add_subparsers(dest="hwcmd", required=True)
+
+    hs = hsub.add_parser("scaffold", help="生成作业详解骨架")
+    hs.add_argument("output")
+    hs.add_argument("--title", default="作业详解")
+    hs.add_argument("--course", default="")
+    hs.add_argument("--date", default="")
+    hs.add_argument("--problems", default="", help="逗号分隔的题目名，如 'P1 不动点,P2 牛顿'")
+    hs.add_argument("--count", type=int, default=1, help="未给 --problems 时生成的题目数")
+    hs.set_defaults(func=cmd_hw_scaffold)
+
+    hr = hsub.add_parser("render", help="渲染作业详解为 HTML")
+    hr.add_argument("input")
+    hr.add_argument("output")
+    hr.add_argument("--title", default=None)
+    hr.add_argument("--mathjax", default=None)
+    hr.add_argument("--mathjax-mode", default=None, choices=["inline", "link", "cdn", "none"],
+                    help="不指定时会询问；inline=内嵌(大但单文件)；link=外链同目录(小)；cdn=联网；none=不加载")
+    hr.add_argument("--notes", action="store_true", help="启用笔记抽屉")
+    hr.add_argument("--no-fetch", action="store_true", help="引擎缺失时不自动下载")
+    hr.set_defaults(func=cmd_hw_render)
     return p
 
 

@@ -6,14 +6,18 @@
 
 - 目标：把课件整理成结构化 HTML 汇报（MathJax 公式 + 目录 + 笔记）。
 - 入口：`src/coursekit/cli.py`；渲染核心：`src/coursekit/render.py`。
-- 模板：`src/coursekit/templates/report.md`、`report_detailed.md`。
+- 模板：`src/coursekit/templates/report.md`、`report_detailed.md`、`report_hw.md`。
+- 作业详解：`src/coursekit/hw.py`（入口 `coursekit hw scaffold/render`），规范见 `docs/hw.md`。
 - 引擎：不入库，用 `coursekit fetch` 下载（`src/coursekit/assets.py`）。
+- 渲染特性：`svg` 代码块原样输出为 `<figure>`（内嵌矢量图），勿改为转义。
 
 ## 常用命令
 
 ```bash
 pip install -e ".[dev]"
 coursekit fetch
+coursekit hw scaffold output/hw.md --title "HW" --problems "P1 主题"
+coursekit hw render output/hw.md output/hw.html --mathjax-mode link
 ruff check .
 pytest -q
 python scripts/build_examples.py --site _site

@@ -42,19 +42,24 @@ src/coursekit/
   __main__.py
   assets.py
   cli.py
+  hw.py
   render.py
   templates/report.md
   templates/report_detailed.md
+  templates/report_hw.md
 examples/demo.md
+examples/hw_demo.md
 examples/demo_data/README.md
 scripts/fetch_mathjax.py
 scripts/build_examples.py
 tests/test_render.py
 tests/test_modes.py
 tests/test_cli.py
+tests/test_hw.py
 docs/usage.md
 docs/modes.md
 docs/detailed-guide.md
+docs/hw.md
 docs/faq.md
 ```
 
@@ -85,7 +90,7 @@ python scripts/build_examples.py --site _site    # 构建 Pages 演示（link �
 python -m http.server 8000 -d _site              # 本地预览
 ```
 
-CLI 子命令：`fetch / scaffold / render / extract / pack`。
+CLI 子命令：`fetch / scaffold / render / extract / pack`；作业详解：`hw scaffold` / `hw render`。
 `render` 未指定 `--mathjax-mode` 时会询问（非交互环境默认 `inline`）。
 
 ---
@@ -98,6 +103,7 @@ CLI 子命令：`fetch / scaffold / render / extract / pack`。
   - 四种引擎模式由 `mathjax_mode` 控制；
   - `notes=True` 注入笔记抽屉（索引/搜索/导入导出，localStorage）。
 - `src/coursekit/assets.py`：MathJax 3.2.2 的下载与 SHA256 校验。
+- `src/coursekit/hw.py`：作业详解（五段式模板 + 版式）；`render.py` 新增 `svg` 代码块（原样输出 `<figure>`）。
 - `src/coursekit/cli.py`：参数解析、模板定位、`link` 模式自动复制引擎。
 - 模板占位符：`{{TITLE}}`、`{{COURSE}}`、`{{DATE}}`、`{{CHAPTERS}}`。
 

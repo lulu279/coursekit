@@ -4,6 +4,12 @@
 
 ## [未发布]
 
+### 新增
+- CLI：新增 `hw` 子命令（`hw scaffold` / `hw render`），面向作业/习题的逐题五段式报告
+- 模板：新增 `templates/report_hw.md`
+- 渲染：支持 `svg` 代码块内嵌矢量图（原样输出为 `<figure class="figure">`）
+- 文档：新增 `docs/hw.md`；README/AGENTS 补充作业详解用法；新增 `examples/hw_demo.md`
+
 ### 修复
 - CI：移除矩阵中的 Python 3.9——该版本已 EOL 且 runner 镜像不再提供，`setup-python` 会直接失败（代码仍兼容 3.9）
 
